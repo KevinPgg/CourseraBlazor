@@ -1,0 +1,42 @@
+[
+  {
+    "Id": "9f3fd7e3-3fb5-4929-baaf-e9e6edec3f1f",
+    "EventId": 1,
+    "EventName": "Jazz Night",
+    "FullName": "one",
+    "Email": "kevinpalacios@outlook.com",
+    "Tickets": 2,
+    "RegisteredAt": "2025-12-31T01:36:39.6908762Z",
+    "UserId": "dcecb02b-dbeb-45fb-95a0-40d370d432f3"
+  },
+  {
+    "Id": "10454028-6059-44c5-ab53-2c61b674a91f",
+    "EventId": 2,
+    "EventName": "Tech Meetup",
+    "FullName": "one",
+    "Email": "valido@outlook.com",
+    "Tickets": 1,
+    "RegisteredAt": "2025-12-31T01:37:15.4009931Z",
+    "UserId": "dcecb02b-dbeb-45fb-95a0-40d370d432f3"
+  },
+  {
+    "Id": "f5741b71-4b09-4dba-809d-86ed1317009d",
+    "EventId": 1,
+    "EventName": "Jazz Night",
+    "FullName": "kevin papa",
+    "Email": "kevinpalacios@outlook.com",
+    "Tickets": 2,
+    "RegisteredAt": "2025-12-31T01:47:10.1974535Z",
+    "UserId": "f3d35006-4b32-4617-a9f0-68d55018a6a1"
+  },
+  {
+    "Id": "8ece6b92-68cf-4792-8e94-5c47994b0dcb",
+    "EventId": 3,
+    "EventName": "Food Fest",
+    "FullName": "one",
+    "Email": "kevinpalacios@outlook.com",
+    "Tickets": 1,
+    "RegisteredAt": "2025-12-31T01:50:21.136258Z",
+    "UserId": "dcecb02b-dbeb-45fb-95a0-40d370d432f3"
+  }
+]

@@ -1,0 +1,55 @@
+@page "/user/register"
+@rendermode InteractiveServer
+@using EventEase.Models
+@using EventEase.Services
+@inject UserService UserService
+@inject SessionState Session
+@inject NavigationManager Navigation
+
+<h3>Create account</h3>
+
+<EditForm Model="userModel" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="alert @messageType">@message</div>
+    }
+    <div class="mb-3">
+        <label class="form-label">Full name</label>
+        <InputText class="form-control" @bind-Value="userModel.FullName" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <InputText class="form-control" @bind-Value="userModel.Email" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Preferred location</label>
+        <InputText class="form-control" @bind-Value="userModel.PreferredLocation" />
+    </div>
+    <button class="btn btn-primary" type="submit">Register</button>
+    <button class="btn btn-link" type="button" @onclick='() => Navigation.NavigateTo("/events")'>Cancel</button>
+</EditForm>
+
+@code {
+    private User userModel = new User();
+    private string? message;
+    private string messageType = "alert-info";
+
+    private async Task HandleValidSubmit()
+    {
+        var existing = await UserService.GetByEmailAsync(userModel.Email);
+        if (existing != null)
+        {
+            message = "An account with that email already exists.";
+            messageType = "alert-warning";
+            return;
+        }
+
+        await UserService.AddAsync(userModel);
+        Session.SetCurrentUser(userModel);
+        message = "Account created and you are signed in.";
+        messageType = "alert-success";
+        Navigation.NavigateTo("/events");
+    }
+}

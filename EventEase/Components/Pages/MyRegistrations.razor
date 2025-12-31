@@ -1,0 +1,47 @@
+@page "/my/registrations"
+@rendermode InteractiveServer
+@using EventEase.Models
+@using EventEase.Services
+@inject RegistrationService RegistrationService
+@inject SessionState Session
+
+<h3>My Registrations</h3>
+
+@if (Session.CurrentUser == null)
+{
+    <p>Please <a href="/user/login">sign in</a> to see your registrations.</p>
+}
+else if (loading)
+{
+    <p>Loading your registrations...</p>
+}
+else if (regs == null || !regs.Any())
+{
+    <p>You have no registrations yet.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var r in regs)
+        {
+            <li class="list-group-item">
+                <strong>@r.EventName</strong> — @r.FullName (@r.Email) — @r.Tickets tickets — @r.RegisteredAt.ToLocalTime().ToString("g")
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private List<RegistrationRecord>? regs;
+    private bool loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        loading = true;
+        if (Session.CurrentUser != null)
+        {
+            regs = await RegistrationService.GetByUserEmailAsync(Session.CurrentUser.Email);
+        }
+        loading = false;
+    }
+}

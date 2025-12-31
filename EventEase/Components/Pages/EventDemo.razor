@@ -1,0 +1,23 @@
+@page "/events/demo"
+@using EventEase.Models
+
+<h3>Event Demo</h3>
+
+@foreach (var evt in events)
+{
+    <div class="mb-3">
+        <EventCard Event="@evt" @bind-IsFavorite="evt.IsFavorite" @bind-IsSelected="selected[evt.Id]" />
+    </div>
+}
+
+<p><strong>Selected events:</strong> @selected.Count(k => k.Value)</p>
+
+@code {
+    private List<EventModel> events = MockEvents.GetSample();
+    private Dictionary<int, bool> selected = new Dictionary<int, bool>();
+
+    protected override void OnInitialized()
+    {
+        foreach (var e in events) selected[e.Id] = false;
+    }
+}

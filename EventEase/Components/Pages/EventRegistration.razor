@@ -1,0 +1,107 @@
+@page "/events/register/{id:int}"
+@rendermode InteractiveServer
+@using EventEase.Models
+@using System.ComponentModel.DataAnnotations
+@using EventEase.Services
+@inject NavigationManager Navigation
+@inject RegistrationService RegistrationService
+@inject UserService UserService
+@inject SessionState Session
+
+@code {
+    [Parameter] public int id { get; set; }
+    private EventModel? evt;
+    private RegistrationModel registration = new RegistrationModel();
+    private bool submitted = false;
+    private string? notificationMessage;
+    private string? notificationType;
+
+    public class RegistrationModel
+    {
+        [Required]
+        public string FullName { get; set; } = string.Empty;
+
+        [Required, EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Range(1, 10)]
+        public int Tickets { get; set; } = 1;
+    }
+}
+
+@if (evt == null)
+{
+    <p>Loading event...</p>
+}
+else if (submitted)
+{
+    <div class="alert alert-success">Thank you, @registration.FullName! Your registration for <strong>@evt.Name</strong> was successful.</div>
+    <button class="btn btn-secondary" @onclick='() => Navigation.NavigateTo("/events")'>Back to events</button>
+}
+else
+{
+    <h3>Register: @evt.Name</h3>
+    <EditForm Model="registration" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        @if (!string.IsNullOrEmpty(notificationMessage))
+        {
+            <div class="alert @notificationType">@notificationMessage</div>
+        }
+        <div class="mb-3">
+            <label class="form-label">Full name</label>
+            <InputText class="form-control" @bind-Value="registration.FullName" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <InputText class="form-control" @bind-Value="registration.Email" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Tickets</label>
+            <InputNumber class="form-control" @bind-Value="registration.Tickets" />
+        </div>
+        <button class="btn btn-primary" type="submit">Submit</button>
+        <button class="btn btn-secondary ms-2" type="button" @onclick='() => Navigation.NavigateTo($"/events/{evt.Id}")'>Cancel</button>
+    </EditForm>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        evt = MockEvents.GetSample().FirstOrDefault(e => e.Id == id);
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        try
+        {
+            var record = new RegistrationRecord
+            {
+                EventId = evt?.Id ?? 0,
+                EventName = evt?.Name ?? string.Empty,
+                FullName = registration.FullName,
+                Email = registration.Email,
+                Tickets = registration.Tickets,
+                RegisteredAt = DateTime.UtcNow,
+                UserId = Session.CurrentUser?.Id
+            };
+
+            await RegistrationService.AddAsync(record);
+            submitted = true;
+            notificationType = "alert-success";
+            notificationMessage = "Registration saved.";
+        }
+        catch (Exception ex)
+        {
+            notificationType = "alert-danger";
+            notificationMessage = "Error saving registration: " + ex.Message;
+        }
+    }
+
+    // Show nearby events based on user's preferred location
+    private IEnumerable<EventModel> NearbyEvents()
+    {
+        if (Session.CurrentUser == null || string.IsNullOrWhiteSpace(Session.CurrentUser.PreferredLocation)) return Enumerable.Empty<EventModel>();
+        return MockEvents.GetSample().Where(e => e.Location?.Equals(Session.CurrentUser.PreferredLocation, StringComparison.OrdinalIgnoreCase) == true);
+    }
+}

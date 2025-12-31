@@ -1,0 +1,62 @@
+@using Microsoft.AspNetCore.Components
+@using EventEase.Models
+
+<div class="card event-card">
+  <div class="card-body">
+    <h5 class="card-title">@Event?.Name</h5>
+    <h6 class="card-subtitle mb-2 text-muted">@Event?.Date.ToString("dd MMM yyyy")</h6>
+    <p class="card-text">@Event?.Location</p>
+    <p class="card-text">@Event?.Description</p>
+
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="fav@Event?.Id" checked="@localIsFavorite" @onchange="OnFavoriteChanged" />
+            <label class="form-check-label" for="fav@Event?.Id">Favorite</label>
+        </div>
+
+    <button class="btn btn-outline-primary mt-2" @onclick="ToggleSelect">@((IsSelected) ? "Deselect" : "Select")</button>
+  </div>
+</div>
+
+@code {
+    [Parameter] public EventModel? Event { get; set; }
+
+    [Parameter] public bool IsFavorite { get; set; }
+    [Parameter] public EventCallback<bool> IsFavoriteChanged { get; set; }
+
+    [Parameter] public bool IsSelected { get; set; }
+    [Parameter] public EventCallback<bool> IsSelectedChanged { get; set; }
+
+    private bool localIsFavorite;
+    private bool localIsSelected;
+
+    private void ToggleSelect()
+    {
+        localIsSelected = !localIsSelected;
+        IsSelectedChanged.InvokeAsync(localIsSelected);
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (Event == null)
+        {
+            Event = MockEvents.GetSample().FirstOrDefault();
+        }
+        localIsFavorite = IsFavorite || Event?.IsFavorite == true;
+        localIsSelected = IsSelected;
+    }
+
+    private async Task OnFavoriteChanged(ChangeEventArgs e)
+    {
+        if (e.Value is bool b)
+        {
+            localIsFavorite = b;
+        }
+        else if (e.Value is string s && bool.TryParse(s, out var parsed))
+        {
+            localIsFavorite = parsed;
+        }
+
+        if (Event != null) Event.IsFavorite = localIsFavorite;
+        await IsFavoriteChanged.InvokeAsync(localIsFavorite);
+    }
+}

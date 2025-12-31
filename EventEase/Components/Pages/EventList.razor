@@ -1,0 +1,37 @@
+@page "/events"
+@rendermode InteractiveServer
+@using EventEase.Models
+@inject NavigationManager Navigation
+
+<h3>Events</h3>
+
+@if (events == null || !events.Any())
+{
+    <p>No events available.</p>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var evt in events)
+        {
+            <div class="mb-3">
+                <EventCard Event="@evt" @bind-IsFavorite="evt.IsFavorite" @bind-IsSelected="selected[evt.Id]" />
+                <div class="mt-2">
+                    <button class="btn btn-link" @onclick='() => Navigation.NavigateTo($"/events/{evt.Id}")'>Details</button>
+                    <button class="btn btn-primary" @onclick='() => Navigation.NavigateTo($"/events/register/{evt.Id}")'>Register</button>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<EventModel> events = new();
+    private Dictionary<int, bool> selected = new();
+
+    protected override void OnInitialized()
+    {
+        events = MockEvents.GetSample();
+        foreach (var e in events) selected[e.Id] = false;
+    }
+}

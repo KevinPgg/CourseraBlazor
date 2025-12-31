@@ -1,0 +1,69 @@
+@page "/user/login"
+@rendermode InteractiveServer
+@using EventEase.Models
+@using EventEase.Services
+@inject UserService UserService
+@inject SessionState Session
+@inject NavigationManager Navigation
+
+@if (Session.CurrentUser != null)
+{
+    <h4>Signed in</h4>
+    <div>
+        <strong>@Session.CurrentUser.FullName</strong>
+        <div class="small text-muted">@Session.CurrentUser.Email</div>
+        <div class="mt-2">
+            <button class="btn btn-sm btn-secondary" @onclick="Logout">Sign out</button>
+            <button class="btn btn-sm btn-link ms-2" @onclick='() => Navigation.NavigateTo("/my/registrations")'>My registrations</button>
+        </div>
+    </div>
+}
+else
+{
+    <h3>Sign in</h3>
+
+    <EditForm Model="loginModel" OnValidSubmit="HandleLogin">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <div class="alert @messageType">@message</div>
+        }
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <InputText class="form-control" @bind-Value="loginModel.Email" />
+        </div>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+        <button class="btn btn-link" type="button" @onclick='() => Navigation.NavigateTo("/user/register")'>Create account</button>
+    </EditForm>
+}
+
+@code {
+    private LoginModel loginModel = new LoginModel();
+    private string? message;
+    private string messageType = "alert-info";
+
+    public class LoginModel { public string Email { get; set; } = string.Empty; }
+
+    private async Task HandleLogin()
+    {
+        var user = await UserService.GetByEmailAsync(loginModel.Email);
+        if (user == null)
+        {
+            message = "No user with that email. Please register.";
+            messageType = "alert-warning";
+            return;
+        }
+
+        Session.SetCurrentUser(user);
+        message = "Signed in.";
+        messageType = "alert-success";
+        Navigation.NavigateTo("/events");
+    }
+
+    private void Logout()
+    {
+        Session.Clear();
+        Navigation.NavigateTo("/user/login");
+    }
+}
